@@ -1,0 +1,116 @@
+# Security Headers Configuration
+# Add these to your web server configuration (.htaccess for Apache, nginx.conf for Nginx)
+
+# Apache (.htaccess)
+<IfModule mod_headers.c>
+    # Strict Transport Security (HSTS)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # X-Frame-Options (Clickjacking Protection)
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # X-Content-Type-Options (MIME Sniffing Protection)
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # X-XSS-Protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Permissions Policy
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    
+    # Content Security Policy
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.instagram.com https://platform.instagram.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; frame-src https://www.google.com https://www.instagram.com; connect-src 'self' https://www.instagram.com;"
+</IfModule>
+
+# Force HTTPS
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Disable Directory Listing
+Options -Indexes
+
+# Prevent access to sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Cache Control for Performance
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    
+    # CSS and JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    
+    # Fonts
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    
+    # HTML
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Gzip Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# ========================================
+# Nginx Configuration (nginx.conf)
+# ========================================
+
+# server {
+#     listen 443 ssl http2;
+#     server_name www.thefinaltouch.in;
+#     
+#     # SSL Configuration
+#     ssl_certificate /path/to/certificate.crt;
+#     ssl_certificate_key /path/to/private.key;
+#     ssl_protocols TLSv1.2 TLSv1.3;
+#     ssl_ciphers HIGH:!aNULL:!MD5;
+#     
+#     # Security Headers
+#     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+#     add_header X-Frame-Options "SAMEORIGIN" always;
+#     add_header X-Content-Type-Options "nosniff" always;
+#     add_header X-XSS-Protection "1; mode=block" always;
+#     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+#     add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.instagram.com https://platform.instagram.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; frame-src https://www.google.com https://www.instagram.com; connect-src 'self' https://www.instagram.com;" always;
+#     
+#     # Gzip Compression
+#     gzip on;
+#     gzip_vary on;
+#     gzip_types text/plain text/css text/xml text/javascript application/javascript application/json;
+#     
+#     # Cache Control
+#     location ~* \.(jpg|jpeg|png|gif|webp|svg|css|js|woff|woff2)$ {
+#         expires 1y;
+#         add_header Cache-Control "public, immutable";
+#     }
+#     
+#     location / {
+#         root /var/www/thefinaltouch;
+#         index index.html;
+#         try_files $uri $uri/ =404;
+#     }
+# }
+# 
+# # Redirect HTTP to HTTPS
+# server {
+#     listen 80;
+#     server_name www.thefinaltouch.in;
+#     return 301 https://$server_name$request_uri;
+# }
